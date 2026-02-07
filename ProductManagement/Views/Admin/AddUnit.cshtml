@@ -1,0 +1,119 @@
+﻿
+@{
+    ViewBag.Title = "AddUnit";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row mb-6">
+
+            <div class="col-6 mx-auto">
+                <h4><b>Add Unit</b></h4>
+                <div class="card">
+
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <h6><b>Add Unit</b> </h6>
+                    </div>
+                    <div class="card-body">
+                        <form id="form" method="post">
+                            <input type="hidden" id="Id" name="Id" />
+                            <div class="row mb-3">
+                                <label class="col-sm-4 col-form-label">Select Category</label>
+                                <div class="col-sm-8">
+                                    <select id="CategoryId" name="catid" class="form-control">
+                                        <option value="">---- Select Category ----</option>
+                                        @foreach (var cat in ViewBag.catlist)
+                                        {
+                                            <option value="@cat.Id">@cat.CategoryName</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <label class="col-sm-4 col-form-label">Select Sub Category</label>
+                                <div class="col-sm-8">
+                                    <select id="SubCategoryId" name="subcatid" class="form-control">
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-6">
+                                <label class="col-sm-4 col-form-label" for="basic-default-name">Size</label>
+                                <div class="col-sm-8">
+                                    <input type="text" class="form-control" id="Unit_Name" name="Unit_Name" placeholder="Enter Unit Name" />
+                                </div>
+                            </div>
+                            <div class="row mb-6">
+                                <label class="col-sm-4 col-form-label" for="basic-default-company">Size Prefix</label>
+                                <div class="col-sm-8">
+                                    <input type="text" class="form-control" id="Unit" name="Unit" placeholder="Enter Unit " />
+                                </div>
+                            </div>
+
+                            <div class="row justify-content-end">
+                                <div class="col-sm-10">
+                                    <button type="submit" class="btn btn-primary">Submit</button>
+                                </div>
+                            </div>
+                            <span style="color:green">@ViewBag.Mess</span>
+                            <span style="color:red">@ViewBag.Error</span>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- / Content -->
+    <!-- Footer -->
+    <footer class="content-footer footer bg-footer-theme">
+        <div class="container-xxl">
+            <div class="footer-container d-flex align-items-center justify-content-between py-4 flex-md-row flex-column">
+                <div class="mb-2 mb-md-0">
+                    ©
+                    <script>document.write(new Date().getFullYear());</script>
+                    , made with ❤️ by
+                    <a href="#" class="footer-link">Akash</a>
+                </div>
+
+            </div>
+        </div>
+    </footer>
+    <!-- / Footer -->
+
+    <div class="content-backdrop fade"></div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $('#CategoryId').change(function () {
+        var categoryId = $(this).val();
+
+        $('#SubCategoryId').html('<option value="">Loading...</option>');
+
+        if (categoryId) {
+            $.ajax({
+                url: '/Admin/GetSubCategory',
+                type: 'GET',
+                data: { categoryId: categoryId },
+                success: function (data) {
+                   
+                    var options = '<option value="">---- Select Sub Category ----</option>';
+
+                    $.each(data, function (i, item) {
+                        options += '<option value="' + item.Id + '">' + item.SubCategoryName + '</option>';
+                    });
+
+                    $('#SubCategoryId').html(options);
+                }
+            });
+        } else {
+           
+            $('#SubCategoryId').html('<option value="">---- Select Sub Category ----</option>');
+        }
+    });
+</script>

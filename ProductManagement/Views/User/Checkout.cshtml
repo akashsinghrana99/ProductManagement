@@ -1,0 +1,196 @@
+﻿@model BussinessEntity.ModProduct
+
+@*@model BussinessEntity.ModProduct*@
+@{
+    ViewBag.Title = "Checkout";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<h2>Delivery Address</h2>
+@*@using (Html.BeginForm("Checkout", "User", FormMethod.Post))*@
+
+<form action="/User/Checkout" method="post">
+    <input type="hidden" value="@Model.Id" name="ProductId" />
+    <input type="hidden" value="@Model.OrderId" name="OrderId" />
+
+    <div class="content-wrapper">
+        <div class="container-xxl container-p-y">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+
+                            <!-- MAIN ROW -->
+
+
+
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label>Choose Address</label>
+                                    <select id="address" class="form-control">
+                                        <option>-- Select Address --</option>
+                                        @if (Model.AddressList != null && Model.AddressList.Any())
+                                        {
+                                            foreach (var item in Model.AddressList)
+                                            {
+                                                <option value="@item.Id"> @item.country @item.state @item.city @item.pincode @item.lanmark @item.bulding_no (@item.address)</option>
+                                            }
+
+                                        }
+                                    </select>
+
+
+
+
+
+                                </div>
+                                <div class="col-sm-6">
+                                    <label>Choose Payment Method</label>
+                                    <label>Payment Method</label>
+                                    <select class="form-control" name="PaymentOption">
+                                        <option value="">---Select Payment---</option>
+                                        <option value="COD">COD</option>
+                                        <option value="CreditCard">CreditCard</option>
+                                        <option value="PayPal">PayPal</option>
+                                    </select>
+                                </div>
+                            </div>
+
+
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label>Product Name</label>
+                                    <input type="text" class="form-control" id="ProductName" name="ProductName" value="@Model.ProductName" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label>Quantity</label>
+                                    <input type="text" class="form-control" id="Quantity" name="Quantity" value="@Model.Quantity" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label>Unit:</label>
+                                    <input type="text" class="form-control" value="@Model.UnitId" id="UnitId" name="UnitId" />
+
+                                </div>
+                                <div class="col-sm-6">
+                                    <label>ProductCode:</label>
+                                    <input type="text" class="form-control" value="@Model.ProductCode" id="product_code" name="product_code" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label>NoOfItem:</label>
+                                    <input type="text" class="form-control" value="1" name="Item" id="Item" />
+
+                                </div>
+                                <div class="col-sm-6">
+                                    <label>Prize:</label>
+                                    <input type="text" class="form-control" value="@Model.prise" name="prise" id="prise" />
+
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label>Gst Per:</label>
+                                    <input type="text" class="form-control" value="@Model.gst_per" name="gst_per" id="gst_per" />
+
+                                </div>
+                                <div class="col-sm-6">
+                                    <label>Gst Amount:</label>
+                                    <input type="text" class="form-control" value="@Model.gst_amount" name="gst_amount" id="gst_amount" readonly />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label>Mrp prise:</label>
+                                    <input type="text" class="form-control" value="@Model.mrp_price" name="mrp_price" id="mrp_price" readonly />
+
+                                </div>
+                                <div class="col-sm-6">
+                                    <label>Sell prise:</label>
+                                    <input type="text" class="form-control" value="@Model.sell_price" name="sell_price" id="sel_prise" />
+
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label>Discount:</label>
+                                    <input type="text" class="form-control" value="@Model.discount" name="discount" id="discount" />
+
+                                </div>
+                                <div class="col-sm-6">
+                                    <label>TotalAmount:</label>
+                                    <input type="text" class="form-control" value="@Model.sell_price" name="total_amount" id="total_amount" readonly />
+                                </div>
+
+
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label>Order Id</label>
+                                    <input type="text" class="form-control" value="@Model.OrderId" name="OrderId" id="OrderId" />
+
+                                </div>
+                                <div class="col-sm-6">
+                                    <label>TxtType:</label>
+                                    <input type="text" class="form-control" value="@Model.txt_type" name="txt_type" id="txt_type" />
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                    <button type="submit" class="btn btn-primary">Place Order</button>
+                    <span class="text-success">@ViewBag.Mess</span>
+                    <span class="text-danger">@ViewBag.Error</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $("#Item").on("input change", function () {
+            calculateByItem();
+        });
+
+        function calculateByItem() {
+
+            let item = parseFloat($("#Item").val()) || 1;
+
+            // Per-item values (already calculated)
+            let unitPrice = parseFloat($("#prise").data("unit")) || parseFloat($("#prise").val());
+            let mrp = parseFloat($("#mrp_price").data("unit")) || parseFloat($("#mrp_price").val());
+            let gst = parseFloat($("#gst_amount").data("unit")) || parseFloat($("#gst_amount").val());
+            let sellPrice = parseFloat($("#sel_prise").data("unit")) || parseFloat($("#sel_prise").val());
+            let total = parseFloat($("#total_amount").data("unit")) || parseFloat($("#total_amount").val());
+            let discount = parseFloat($("#discount").data("unit")) || parseFloat($("#discount").val());
+
+            // Store original per-item value once
+            $("#prise").data("unit", unitPrice);
+            $("#mrp_price").data("unit", mrp);
+            $("#gst_amount").data("unit", gst);
+            $("#sel_prise").data("unit", sellPrice);
+            $("#discount").data("unit", discount);
+            $("#total_amount").data("unit", total);
+
+            // Multiply by item count
+            $("#prise").val((unitPrice * item).toFixed(2));
+            $("#mrp_price").val((mrp * item).toFixed(2));
+            $("#gst_amount").val((gst * item).toFixed(2));
+            $("#sel_prise").val((sellPrice * item).toFixed(2));
+            $("#discount").val((discount * item).toFixed(2));
+            //$("#total_amount").val((total * item).toFixed(2));
+            $("#total_amount").val((sellPrice * item).toFixed(2));
+        }
+    });
+</script>
+
+

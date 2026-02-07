@@ -1,0 +1,274 @@
+﻿
+@model List<BussinessEntity.CartVM>
+@{
+    ViewBag.Title = "Carts";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<div class="content-wrapper">
+    <div class="container-xxl container-p-y">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+
+                        <!-- MAIN ROW -->
+                        <!-- END ROW -->
+                        <table class="table" id="Cat_Table">
+                            <thead>
+                                <tr>
+                                    <th>Id</th>
+                                    <th>Product Name</th>
+                                    <th>Image</th>
+                                    <th>Price</th>
+                                    <th>SellPrise</th>
+                                    <th>Quantity</th>
+                                    <th>Discount</th>
+                                    <th>GST Amount</th>
+                                    <th>Description</th>
+
+                                </tr>
+                            </thead>
+                            <tbody class="table-border-bottom-0">
+                                @{
+                                    int i = 1;
+                                }
+
+                                @foreach (var lst in Model)
+                                {
+                                    <tr data-id="@lst.id" ,
+                                        data-productid="@lst.ProductId"
+                                        data-price="@lst.prise"
+                                        data-discount="@lst.discount"
+                                        data-gst="@lst.gst_amount"
+                                        data-sellprise="@lst.sellprise">
+
+                                        <td>
+                                            <i class="icon-base bx bxl-angular icon-md text-danger me-4"></i>
+                                            <span>@(i++)</span>
+                                        </td>
+
+                                        <td>@lst.ProductName</td>
+
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(lst.image))
+                                            {
+                                                <a href="~/Uploads/@lst.image" target="_blank">
+                                                    <img src="~/Uploads/@lst.image"
+                                                         alt="Product Image"
+                                                         width="50"
+                                                         height="50"
+                                                         class="rounded-circle" />
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <span>No Image</span>
+                                            }
+                                        </td>
+
+                                        <td>@(lst.prise * lst.Quantity)</td>
+
+                                        <td>@(Convert.ToDecimal(lst.sellprise) * lst.Quantity)</td>
+
+                                        <td>
+                                            <button class="btn btn-sm btn-danger qty-btn" onclick="changeQty(this, -1)">-</button>
+                                            <span class="qty">@lst.Quantity</span>
+                                            <button class="btn btn-sm btn-success qty-btn" onclick="changeQty(this, 1)">+</button>
+                                        </td>
+
+                                        <td>@(Convert.ToDecimal(lst.discount) * lst.Quantity)</td>
+
+                                        <td>@(Convert.ToDecimal(lst.gst_amount) * lst.Quantity)</td>
+
+                                        <td>@lst.product_description</td>
+                                    </tr>
+                                }
+
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="7" style="text-align:right; font-weight:bold;">Total Amount:</td>
+                                    <td id="total" style="font-weight:bold;">0</td>
+                                    <td>
+                                        <button class="btn btn-warning" id="address" data-bs-toggle="modal" data-bs-target="#addressModal">
+                                            Add Address
+                                        </button>
+
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div class="modal fade" id="addressModal" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Add Address</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <form id="frm" method="post" action="/User/AddAddress">
+
+                                            <div class="mb-2">
+                                                <label class="form-label">Country</label>
+                                                <input type="text" class="form-control" name="country" id="country" placeholder="Enter Country">
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label">State</label>
+                                                <input type="text" class="form-control" name="state" id="state" placeholder="Enter state">
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label">City</label>
+                                                <input type="text" class="form-control" name="city" id="city" placeholder="Enter city">
+                                            </div>
+
+
+                                            <div class="mb-2">
+                                                <label class="form-label">Lanmark</label>
+                                                <input type="text" class="form-control" name="lanmark" id="lanmark" placeholder="Enter lanmark">
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label">Postal Code / PIN</label>
+                                                <input type="text" class="form-control" name="pincode" id="pincode" placeholder="Enter postal code">
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label">Bulding No</label>
+                                                <input type="text" class="form-control" name="bulding_no" id="bulding_no" placeholder="Enter bulding_no">
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label">Address</label>
+                                                <input type="text" class="form-control" name="address" id="address" placeholder="Enter address">
+                                            </div>
+                                            <span style="color:green">@ViewBag.Mess</span>
+                                            <span style="color:red">@ViewBag.Error</span>
+
+
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                    Close
+                                                </button>
+                                                <button type="button" id="saveAddress" class="btn btn-primary">
+                                                    Save Address
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <script>
+                            // Function to change quantity and recalculate total
+                            function changeQty(button, delta) {
+                                const row = button.closest('tr');
+                                const qtyElem = row.querySelector('.qty');
+                                let qty = parseInt(qtyElem.textContent);
+                                const id = row.dataset.id;
+                                qty += delta;
+                                //if (qty < 0) qty = 0;
+                                //if (qty <= 0) {
+                                //    // Remove row from table
+                                //    row.remove();
+
+                                //    removeCartItem(productId);
+
+                                //} else {
+                                //    qtyElem.textContent = qty;
+                                //    updateCartQty(productId, qty); // optional
+                                //}
+                                updateCartQty(id, qty);
+                                calculateTotal();
+                            }
+
+                            function updateCartQty(id, qty) {
+                                fetch('/User/UpdateCartItem', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/x-www-form-urlencoded'
+                                    },
+                                    body: 'id=' + encodeURIComponent(id) + '&qty=' + encodeURIComponent(qty)
+                                })
+                                    .then(response => {
+                                        if (response.ok) {
+                                            location.reload();
+                                        }
+                                    })
+                                    .catch(error => console.error('Error:', error));
+                            }
+
+                            //function removeCartItem(productId) {
+                            //    fetch('/User/RemoveCartItem', {
+                            //        method: 'POST',
+                            //        headers: {
+                            //            'Content-Type': 'application/x-www-form-urlencoded'
+                            //        },
+                            //        body: 'productId=' + encodeURIComponent(productId)
+                            //    })
+                            //        .then(() => {
+                            //            location.reload();
+                            //        });
+                            //}
+
+
+                            function calculateTotal() {
+                                let total = 0;
+                                document.querySelectorAll('#Cat_Table tbody tr').forEach(row => {
+                                    const price = parseFloat(row.dataset.sellprise);
+                                    //const discount = parseFloat(row.dataset.discount);
+                                    //const gst = parseFloat(row.dataset.gst);
+                                    const qty = parseInt(row.querySelector('.qty').textContent);
+
+                                    const rowTotal = (price * qty);
+                                    total += rowTotal;
+                                });
+                                document.getElementById('total').textContent = total.toFixed(2);
+                            }
+
+                            // Initialize total on page load
+                            window.onload = calculateTotal;
+                        </script>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+<!-- jQuery FIRST -->
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+
+<!-- Bootstrap JS (if using Bootstrap 5) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Your custom JS LAST -->
+<script>
+    $("#saveAddress").click(function () {
+        $.ajax({
+            url: '/User/AddAddress',
+            type: 'POST',
+            data: $("#frm").serialize(),
+            success: function (res) {
+                alert(res.result);
+                if (res.result.includes("Success")) {
+                    $("#addressModal").modal('hide');
+                    $("#frm")[0].reset();
+                }
+            }
+        });
+    });
+</script>
+
+
+<script>
+    document.getElementById("address").addEventListener("click", function () {
+        let modal = new bootstrap.Modal(document.getElementById("addressModal"));
+        modal.show();
+    });
+</script>

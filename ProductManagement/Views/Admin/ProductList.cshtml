@@ -1,0 +1,583 @@
+﻿@model List<BussinessEntity.ModProduct>
+@{
+    ViewBag.Title = "ProductList";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row mb-6 gy-6">
+            <!-- Basic Layout -->
+            <div class="col-xxl">
+                <div class="card">
+                    <h5 class="card-header">Product List</h5>
+                    <div class="row">
+                        <div class="col-sm-6 ms-auto">
+                            <input type="search" class="form-control mb-2" id="searchInput" name="searchdata" placeholder="search by Category,SubCategory ,Product ....." />
+
+                        </div>
+
+                    </div>
+                    <div class="table-responsive text-nowrap">
+                        @if (Model != null && Model.Count > 0)
+                        {
+
+
+                            <table id="ProductData" class="table ">
+                                <thead>
+                                    <tr>
+                                        <th>Sl.No</th>
+                                        <th>Category</th>
+                                        <th>SubCategory</th>
+                                        <th>UnitName</th>
+                                        <th>Product</th>
+                                        <th>Hsn/Sku</th>
+                                        <th>Product Code</th>
+                                        <th>Quantity</th>
+                                        <th>No Of Item</th>
+                                        <th>Mrp Prise</th>
+                                        <th>Price</th>
+                                        <th>Tax_Type</th>
+                                        <th>Gst Per(%)</th>
+                                        <th>Gst Amount</th>
+                                        <th>Amount With Gst</th>
+                                        <th>Selling Price</th>
+                                        @*<th>Discount(%)</th>*@
+                                        <th>Discount Amount</th>
+                                        <th>Total Amount</th>
+                                        <th>Product Image</th>
+                                        <th>Status</th>
+                                        <th>CreateDate</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{ int i = 1; }
+                                    @if (Model.Any())
+                                    {
+                                        foreach (var item in Model)
+                                        {
+                                            <tr>
+                                                <td><i class="icon-base bx bxl-angular icon-md text-danger me-4"></i> <span>@(i++)</span></td>
+                                                <td>@item.category</td>
+                                                <td>@item.subcat_name</td>
+                                                <td>@item.unitname</td>
+                                                <td>@item.ProductName</td>
+                                                <td>@item.hsn</td>
+                                                <td>@item.ProductCode</td>
+                                                <td>@item.Quantity</td>
+                                                <td>@item.Item</td>
+                                                <td>@item.mrp_price</td>
+                                                <td>@item.prise</td>
+                                                <td>@item.txt_type</td>
+                                                <td>@item.gst_per</td>
+                                                <td>@item.gst_amount</td>
+                                                <td>@item.amount_with_gst</td>
+                                                <td>@item.sell_price</td>
+                                                <td>@item.discount</td>
+                                                <td>@item.total_amount</td>
+                                                <td>
+                                                
+                                                    <a href="~/Uploads/@item.image" target="_blank">
+                                                        <img src="/Uploads/@item.image"
+                                                             alt="Product Image"
+                                                             width="50"
+                                                             height="50"
+                                                             class="rounded-circle" />
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    <button type="button" class="btnstatus me-1 @(item.status == 1 ? "badge bg-label-primary" : "badge bg-label-danger")"
+                                                            data-id="@item.Id">
+                                                        @(item.status == 1 ? "Active" : "Inactive")
+
+                                                    </button>
+                                                </td>
+                                                <td>@item.createdDate</td>
+                                                <td>
+                                                    <button type="button" class="icon-base bx bx-trash me-1" onclick="DeleteProduct('@item.Id')">
+                                                        <i class="icon-base bx bx-dots-vertical-rounded"></i>Delete
+                                                    </button>
+                                                    <button type="button"
+                                                            class="icon-base bx bx-edit-alt me-1"
+                                                            onclick="EditProduct( '@item.Id', '@item.CatId', '@item.subcatid',  '@item.UnitId', '@item.ProductName', '@item.hsn','@item.ProductCode',
+                                                                              '@item.Quantity', '@item.Item','@item.mrp_price','@item.prise','@item.txt_type','@item.gst_per','@item.gst_amount','@item.amount_with_gst','@item.sell_price',
+                                                                      '@item.discount','@item.total_amount','@item.image' )">
+                                                    </button>
+
+                                                </td>
+                                            </tr>
+
+                                        }
+                                    }
+
+                                </tbody>
+                            </table>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Update Product</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="form" enctype="multipart/form-data">
+
+                    <input type="hidden" id="Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <select id="CatId" name="CatId" class="form-select">
+                            <option value="">-- Select Category --</option>
+                           
+                                @foreach (var cat in ViewBag.catlist)
+                                {
+                                    <option value="@cat.Id">@cat.CategoryName</option>
+                                }
+                            
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Choose SubCategory</label>
+                        <select id="subcatid" name="subcatid" class="form-control">
+                        </select>
+
+                    </div>
+                    <div class="mb-3">
+                        <label>  Select Unit</label>
+                        <select id="UnitId" name="UnitId" class="form-control">
+                            <option value="">-- Select Unit --</option>
+
+                            @foreach (var unit in ViewBag.unitlist)
+                            {
+                                <option value="@unit.Id">@unit.Unit</option>
+                            }
+
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Product Name</label>
+
+                        <input type="text" class="form-control" id="ProductName" name="ProductName" placeholder="Enter Product Name" />
+                    </div>
+                    <div class="mb-3">
+                        <label>HSN/SKU Code</label>
+
+                        <input type="text" class="form-control" id="hsn" name="hsn" placeholder="HSN/SKU Code" />
+
+                    </div>
+                    <div class="mb-3">
+                        <label>Product Code</label>
+
+                        <input type="text" class="form-control" id="ProductCode" name="ProductCode" placeholder="Enter Product Code" />
+                    </div>
+                    <div class="mb-3">
+                        <label>Quantity</label>
+                        <input type="text" class="form-control" id="Quantity" name="Quantity" placeholder="Enter Quantity" />
+                    </div>
+                    <div class="mb-3">
+                        <label>No Of Item</label>
+
+                        <input type="text" class="form-control" id="Item" name="Item" placeholder="Enter No Of Item" />
+                    </div>
+                    <div class="mb-3">
+                        <label>Product. Price</label>
+
+                        <input type="text" class="form-control" id="prise" name="prise" placeholder="Enter Product. Price" />
+                    </div>
+                    <div class="mb-3">
+                        <label>  Select Tax Type</label>
+
+                        <select id="txt_type" name="txt_type" class="form-control">
+                            <option value="">-- Select Tax Type --</option>
+                            <option value="Include">Include</option>
+                            <option value="Exclude">Exclude</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Gst Per</label>
+
+                        <input type="text" class="form-control" id="gst_per" name="gst_per" placeholder="Enter Gst Persentage" />
+                    </div>
+                    <div class="mb-3">
+                        <label>Gst Amount</label>
+
+                        <input type="text" class="form-control" id="gst_amount" name="gst_amount" placeholder="Enter Gst Amount" />
+                    </div>
+                    <div class="mb-3">
+                        <label>MRP. Price</label>
+
+                        <input type="text" class="form-control" id="mrp_price" name="mrp_price" placeholder="Enter MRP. Price" />
+                    </div>
+                    <div class="mb-3">
+                        <label>Amount With Gst</label>
+
+                        <input type="text" class="form-control" id="amount_with_gst" name="amount_with_gst" placeholder="Enter Amount With Gst" />
+                    </div>
+                    <div class="mb-3">
+                        <label>Selling Price</label>
+
+                        <input type="text" class="form-control" id="sell_price" name="sell_price" placeholder="Enter Selling Price" />
+                    </div>
+                    <div class="mb-3">
+                        <label>Total Amount</label>
+                        <input type="text" class="form-control" id="total_amount" name="total_amount" placeholder="Enter Total Amount"  />
+                    </div>
+                    <div class="mb-3">
+                        <label>Discount (%)</label>
+
+                        <input type="text" class="form-control" id="discount" placeholder="Enter Discount Amount" />
+                    </div>
+                    @*<div class=" mb-3">
+                        <label>Discount Amount</label>
+
+                        <input type="text" class="form-control" id="discountper" name="discount" placeholder="Enter Discount Amount"  />
+
+                    </div>*@
+
+
+
+                    <div class="mb-3">
+                        <label class="form-label">Image</label>
+                        <input type="file" id="ProductImage" name="ImageFile" class="form-control">
+                        <img id="previewImg" class="rounded mt-2" width="60" style="display:none;">
+                    </div>
+
+                    <button type="button" class="btn btn-primary w-100" id="btnUpdate">
+                        Update
+                    </button>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#CatId').change(function () {
+            var categoryId = $(this).val();
+            loadSubCategory(categoryId, "");
+        });
+        $('#searchInput').on('keyup', function () {
+            var value = $(this).val().toLowerCase();
+
+            $('#ProductData tbody tr').each(function () {
+                $(this).toggle(
+                    $(this).text().toLowerCase().includes(value)
+                );
+            });
+        });
+    });
+
+    function loadSubCategory(categoryId, selectedSubCatId, callback) {
+        $('#subcatid').html('<option value="">Loading...</option>');
+
+        if (categoryId) {
+            $.ajax({
+                url: '/Admin/GetSubCategory',
+                type: 'GET',
+                data: { categoryId: categoryId },
+                success: function (data) {
+
+                    var options = '<option value="">---- Select Sub Category ----</option>';
+                    $.each(data, function (i, item) {
+                        options += `<option value="${item.Id}">${item.SubCategoryName}</option>`;
+                    });
+
+                    $('#subcatid').html(options);
+
+                    if (selectedSubCatId) {
+                        $('#subcatid').val(selectedSubCatId);
+                    }
+
+                    if (callback) callback(); 
+                }
+            });
+        }
+    }
+
+</script>
+
+<!-- jQuery -->
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#btnUpdate').on('click', function () {
+            UpdateProduct();
+        });
+
+    });
+
+        $(document).on('click', '.btnstatus', function () {
+    var id = $(this).data('id');
+
+    $.ajax({
+        type: "POST",
+        url: '@Url.Action("UpdateProductStatus", "Admin")',
+        data: { id: id },
+        success: function (response) {
+            if (response.result === "success") {
+                alert('Product status updated successfully');
+                location.reload();
+            } else {
+                alert('Status update failed');
+            }
+        },
+        error: function (err) {
+            alert('AJAX error');
+            console.log(err);
+        }
+    });
+        });
+
+    function DeleteProduct(id) {
+        
+        if (confirm('You Want To Delete This Item?')) {
+            
+            $.ajax({
+                type: "POST",
+                url: "/Admin/DeleteProductData",
+                data: { id: id },  
+                success: function (response) {
+                    if (response.result === "success") {
+                       
+                        alert('Product Deleted Successfully');
+                        location.reload();
+                    } else {
+                        alert('Product Delete Failed');
+                    }
+                },
+                error: function () {
+                    
+                    alert('Error while deleting record!');
+                }
+            });
+        }
+    }
+
+    function EditProduct(
+        id, catId, subcatid, unitId,
+        productName, hsn, productCode,
+        quantity, item, mrpPrice, prise, txt_type,
+        gstPer, gstAmount, amountWithGst,
+        sellPrice, discount,totalamount,image
+    ) {
+       
+        // 1️⃣ Set basic fields
+       
+        $("#CatId").val(catId);
+        loadSubCategory(catId, "");
+        $("#subcatid").val(subcatid);
+        $("#UnitId").val(unitId);
+        $("#ProductName").val(productName);
+        $("#hsn").val(hsn);
+        $("#ProductCode").val(productCode);
+        $("#Quantity").val(quantity);
+        $("#Item").val(item);
+        $("#mrp_price").val(mrpPrice);
+        $("#prise").val(prise);
+        $("#txt_type").val(txt_type);
+        
+        
+        $("#gst_per").val(gstPer);
+        $("#gst_amount").val(gstAmount);
+        $("#amount_with_gst").val(amountWithGst);
+        $("#sell_price").val(sellPrice);
+        $("#discount").val(discount);
+        $("#total_amount").val(totalamount);
+        $("#Id").val(id);
+      
+        if (image) {
+            $("#previewImg").attr("src", "/Uploads/" + image).show();
+        } else {
+            $("#previewImg").hide();
+        }
+
+        // 4️⃣ Show modal
+        bootstrap.Modal.getOrCreateInstance('#productModal').show();
+    }
+
+    function loadSubCategory(categoryId, selectedSubCatId, callback) {
+        $('#subcatid').html('<option value="">Loading...</option>');
+
+        if (categoryId) {
+            $.ajax({
+                url: '/Admin/GetSubCategory',
+                type: 'GET',
+                data: { categoryId: categoryId },
+                success: function (data) {
+                    var options = '<option value="">---- Select Sub Category ----</option>';
+                    $.each(data, function (i, item) {
+                        options += `<option value="${item.Id}">${item.SubCategoryName}</option>`;
+                    });
+                    $('#subcatid').html(options);
+
+                    if (selectedSubCatId) {
+                        $('#subcatid').val(selectedSubCatId);
+                    }
+
+                    if (callback) callback();
+                }
+            });
+        } else {
+            $('#subcatid').html('<option value="">---- Select Sub Category ----</option>');
+            if (callback) callback();
+        }
+    }
+
+
+
+
+    
+
+    //function loadUnit(categoryId, subCategoryId, selectedUnitId, callback) {
+    //    $('#UnitId').html('<option>Loading...</option>');
+
+    //    $.ajax({
+    //        url: '/Admin/GetUnit',
+    //        type: 'GET',
+    //        data: {
+    //            categoryId: categoryId,
+    //            subcategoryId: subCategoryId
+    //        },
+    //        success: function (data) {
+    //            var options = '<option value="">-- Select Unit --</option>';
+    //            $.each(data, function (i, item) {
+    //                options += `<option value="${item.Id}">${item.Unit}</option>`;
+    //            });
+
+    //            $('#UnitId').html(options);
+
+    //            // ✅ Set selected unit
+    //            if (selectedUnitId) {
+    //                $('#UnitId').val(selectedUnitId);
+    //            }
+
+    //            if (callback) callback();
+    //        }
+    //    });
+    //}
+
+
+
+
+    function UpdateProduct() {
+       
+        var formData = new FormData();
+     
+        formData.append('Id', $('#Id').val());
+        formData.append('CatId', $('#CatId').val());
+        formData.append('SubCatId', $('#subcatid').val());
+
+        formData.append('UnitId', $('#UnitId').val());
+        formData.append('ProductName', $('#ProductName').val());
+        formData.append('hsn', $('#hsn').val());
+        formData.append('ProductCode', $('#ProductCode').val());
+        formData.append('Quantity', $('#Quantity').val());
+        formData.append('Item', $('#Item').val());
+        formData.append('txt_type', $('#txt_type').val());
+        formData.append('mrp_price', $('#mrp_price').val());
+        formData.append('prise', $('#prise').val());
+        formData.append('gst_per', $('#gst_per').val());
+        formData.append('gst_amount', $('#gst_amount').val());
+        formData.append('amount_with_gst', $('#amount_with_gst').val());
+        formData.append('sell_price', $('#sell_price').val());
+        formData.append('discount', $('#discount').val());
+        formData.append('total_amount', $('#total_amount').val());
+
+        var image = $('#ProductImage')[0].files[0];
+        if (image) {
+            formData.append('ImageFile', image);
+        }
+
+        $.ajax({
+            url: '/Admin/UpdateProduct',
+            type: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function (res) {
+                if (res.result === "success") {
+                    alert("Product Updated Successfully");
+                    location.reload();
+                } else {
+                    alert("Update Failed");
+                }
+            }
+        });
+    }
+</script>
+
+
+<script>
+    $(document).ready(function () {
+
+        $("#Quantity, #Item, #prise, #gst_per, #discount, #txt_type").on("input change", function () {
+            calculateAll();
+        });
+
+        function calculateAll() {
+
+            let qty = parseFloat($("#Quantity").val()) || 0;
+            let item = parseFloat($("#Item").val()) || 0;
+            let price = parseFloat($("#prise").val()) || 0;
+            let gstPer = parseFloat($("#gst_per").val()) || 0;
+            let discountPer = parseFloat($("#discount").val()) || 0;
+            let taxType = $("#txt_type").val();
+
+            // 1️⃣ MRP
+            let mrpPrice = qty * item * price;
+
+            // 2️⃣ GST
+            let gstAmount = 0;
+            let amountWithGST = mrpPrice;
+
+            if (taxType === "Exclude") {
+                gstAmount = (mrpPrice * gstPer) / 100;
+                amountWithGST = mrpPrice + gstAmount;
+            }
+            else if (taxType === "Include") {
+                gstAmount = mrpPrice - (mrpPrice * 100 / (100 + gstPer));
+                amountWithGST = mrpPrice;
+            }
+
+            // 3️⃣ Discount
+            let discountAmount = (amountWithGST * discountPer) / 100;
+            let sellingPrice = amountWithGST - discountAmount;
+
+            // 4️⃣ Set Values
+            $("#mrp_price").val(mrpPrice.toFixed(2));
+            $("#gst_amount").val(gstAmount.toFixed(2));
+            $("#amount_with_gst").val(amountWithGST.toFixed(2));
+
+            // ✅ Discount (%) → decimal allowed
+            $("#discount").val(discountPer.toFixed(2));
+
+            // ✅ Discount Amount → integer only (NO decimal)
+            $("#discountper").val(Math.round(discountAmount));
+
+            $("#sell_price").val(sellingPrice.toFixed(2));
+            $("#total_amount").val(sellingPrice.toFixed(2));
+        }
+
+    });
+</script>

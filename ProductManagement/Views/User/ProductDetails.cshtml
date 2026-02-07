@@ -1,0 +1,98 @@
+﻿@model BussinessEntity.ModProduct
+@{
+    ViewBag.Title = "ProductDetails";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+@using (Html.BeginForm("AddCart", "User", FormMethod.Post))
+{
+    @Html.Hidden("Id", Model.Id)
+    @Html.Hidden("productId", Model.Id)
+    @Html.Hidden("price", Model.prise)
+    @Html.Hidden("Image", Model.image)
+    
+    <div class="content-wrapper">
+        <div class="container-xxl container-p-y">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+
+                            <!-- MAIN ROW -->
+                            <div class="row">
+
+                                <!-- LEFT SIDE : IMAGE -->
+                                <div class="col-md-5 text-center">
+                                    <img src="@Url.Content("~/Uploads/" + Model.image)"
+                                         class="img-fluid rounded"
+                                         style="max-height:500px;" />
+
+                                    <div class="d-flex justify-content-center gap-3 mt-4">
+                                        <button type="submit" class="btn btn-warning btn-lg" formaction="@Url.Action("AddCart", "User")">
+                                            <i class="bx bx-cart"></i> Add to Cart
+                                        </button>
+
+                                        <button type="submit" class="btn btn-primary btn-lg"
+                                                formaction="@Url.Action("BuyNow", "User")">
+                                            <i class="bx bx-credit-card"></i> Buy Now
+                                        </button>
+
+                                    </div>
+                                </div>
+
+                                <!-- RIGHT SIDE : DETAILS -->
+                                <div class="col-md-7">
+                                    <h2 class="mb-2">@Model.ProductName</h2>
+
+                                    <p class="text-muted">⭐ 4.2 | 225 Ratings</p>
+
+                                    <h3 class="text-danger">
+                                        ₹@Model.prise
+                                        <span class="text-muted text-decoration-line-through fs-6">₹3499</span>
+                                        <span class="text-success fs-6">72% off</span>
+                                    </h3>
+
+                                    <hr />
+
+                                    <h5>Available Offers</h5>
+                                    <ul>
+                                        <li>10% off on Credit Card</li>
+                                        <li>Extra 23% Special Discount</li>
+                                        <li>Cash on Delivery Available</li>
+                                    </ul>
+
+                                    <hr />
+
+                                    <h5>Product Description</h5>
+                                    <p>@Model.ProductDescription</p>
+
+                                    <h5>Size</h5>
+                                    <div class="d-flex gap-2">
+                                        <span class="badge bg-light text-dark border">6</span>
+                                        <span class="badge bg-light text-dark border">7</span>
+                                        <span class="badge bg-light text-dark border">8</span>
+                                        <span class="badge bg-light text-dark border">9</span>
+                                        <span class="badge bg-light text-dark border">10</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <!-- END ROW -->
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const btn = document.getElementById("buyNowBtn");
+        if (btn) {
+            btn.addEventListener("click", function () {
+                console.log("Buy now clicked");
+            });
+        }
+    });
+</script>
+

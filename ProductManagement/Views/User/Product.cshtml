@@ -1,0 +1,45 @@
+﻿
+@model List<BussinessEntity.ModProduct>
+@{
+    ViewBag.Title = "Product";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row mb-6 gy-6">
+            <!-- Basic Layout -->
+            <div class="col-xxl">
+                <div class="card">
+                    <h5 class="card-header">Product List</h5>
+                    <div class="card-body">
+                        <div class="row">
+                            @foreach (var p in Model)
+                            {
+                                <div class="col-sm-3 mb-4">
+                                    <a href="@Url.Action("ProductDetails","User", new { id = p.Id })" class="card-link">
+                                        <div class="card">
+                                            <div class="card-body" style="height:250px">
+                                                <img src="~/Uploads/@Url.Content(p.image)" alt="@p.ProductName" class="card-img-top" height="200" />
+                                            </div>
+                                            <div class="card-footer">
+                                                <h3>@p.ProductName</h3>
+                                                <p class="offer">₹@p.prise</p>
+                                                <p>@p.ProductDescription</p>
+                                                <a href="/User/ProductDetails/@p.Id" class="btn btn-primary">View</a>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

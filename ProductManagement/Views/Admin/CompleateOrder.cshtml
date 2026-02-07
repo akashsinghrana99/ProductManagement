@@ -1,0 +1,154 @@
+﻿@model List<BussinessEntity.ModOrderLog>
+@{
+    ViewBag.Title = "CompleateOrder";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row mb-6 gy-6">
+            <!-- Basic Layout -->
+            <div class="col-xxl">
+                <div class="card">
+                    <h5 class="card-header">CompleateOrder List</h5>
+                    <div class="row">
+                        <div class="col-sm-6 ms-auto">
+                            <input type="search" class="form-control mb-2" id="searchInput" name="searchdata" placeholder="search by Category,SubCategory ,Product ....." />
+
+                        </div>
+
+                    </div>
+                    <div class="table-responsive text-nowrap">
+                        @if (Model != null && Model.Count > 0)
+                        {
+
+
+                            <table id="ProductData" class="table ">
+                                <thead>
+                                    <tr>
+                                        <th>order_id</th>
+                                        <th>product_id</th>
+                                        <th>quantity</th>
+                                        <th>product_name</th>
+                                        <th>unit</th>
+                                        <th>Product Code</th>
+                                        <th>txt_type</th>
+                                        <th>no_of_item</th>
+                                        <th>price</th>
+                                        <th>gst_per(%)</th>
+                                        <th>mrp_prise</th>
+                                        <th>discount</th>
+                                        <th>total_amount</th>
+                                        <th>status</th>
+                                        <th>createDate</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{ int i = 1; }
+                                    @if (Model.Any())
+                                    {
+                                        foreach (var item in Model)
+                                        {
+                                            <tr>
+                                                <td>@item.OrderId</td>
+                                                <td>@item.ProductId</td>
+                                                <td>@item.Quantity</td>
+                                                <td>@item.ProductName</td>
+                                                <td>@item.unit</td>
+                                                <td>@item.product_code</td>
+                                                <td>@item.txt_type</td>
+                                                <td>@item.Item</td>
+                                                <td>@item.prise</td>
+
+                                                <td>@item.gst_per</td>
+                                                <td>@item.mrp_price</td>
+
+                                                <td>@item.discount</td>
+                                                <td>@item.total_amount</td>
+
+                                                <td>
+
+                                                    <div class="dropdown">
+                                                        <button class="btnstatus badge dropdown-toggle @(item.status == 0 ? "bg-label-warning" : item.status == 1 ? "bg-label-info" : item.status == 2 ? "bg-label-success" : "bg-label-danger")"
+                                                                type="button" data-bs-toggle="dropdown" data-id="@item.id">
+                                                            @(item.status == 0 ? "Pending" : item.status == 1 ? "Confirmed" : item.status == 2 ? "Completed" : "Canceled")
+                                                        </button>
+
+                                                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item updateStatus text-warning" data-id="@item.id" data-status="0">Pending</a></li>
+                                                            <li><a class="dropdown-item updateStatus text-info" data-id="@item.id" data-status="1">Confirmed</a></li>
+                                                            <li><a class="dropdown-item updateStatus text-success" data-id="@item.id" data-status="2">Complete</a></li>
+                                                            <li><a class="dropdown-item updateStatus text-danger" data-id="@item.id" data-status="-1">Cancel</a></li>
+                                                        </ul>
+                                                    </div>
+
+                                                </td>
+                                                <td>@item.createDate</td>
+                                                <td>
+                                                </td>
+                                            </tr>
+
+                                        }
+                                    }
+
+                                </tbody>
+                            </table>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        $('#searchInput').on('keyup', function () {
+            var value = $(this).val().toLowerCase();
+
+            $('#ProductData tbody tr').each(function () {
+                $(this).toggle(
+                    $(this).text().toLowerCase().includes(value)
+                );
+            });
+        });
+    });
+$(document).on('click', '.updateStatus', function () {
+
+    var status = $(this).data('status');
+    var id = $(this).data('id');
+
+    if (!confirm("Are you sure you want to change order status?")) {
+        return;
+    }
+
+    $.ajax({
+        type: "POST",
+        url: '@Url.Action("UpdateOrderStatus", "Admin")',
+        data: { id: id, status: status },
+        success: function (response) {
+            if (response.result === "success") {
+                alert(response.message);
+                location.reload();
+            } else {
+                alert(response.message);
+            }
+        },
+        error: function (err) {
+            alert('AJAX error');
+            console.log(err);
+        }
+    });
+});
+
+</script>
+
+

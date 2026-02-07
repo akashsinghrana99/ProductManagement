@@ -1,0 +1,88 @@
+﻿@model BussinessEntity.ModUser
+
+@{
+    ViewBag.Title = "Profile";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<h2 class="mb-4"></h2>
+
+
+<form action="/User/UpdateProfile" method="post">
+    <!-- Pass the user ID for update -->
+    <input type="hidden" id="Id" name="Id" value="@Model.Id" />
+
+    <h5 class="mt-5"><b>My Profile</b></h5>
+
+    <div class="row align-items-center mb-4">
+        <div class="col-sm-4 text-center">
+            <img src="~/assets/img/admin_image.png" id="profileImage" class="img-thumbnail rounded-circle mb-0"
+                 style="width:150px;height:150px; cursor:pointer;" />
+            <input type="file"
+                   id="imageUpload"
+                   name="ProfileImage"
+                   class="form-control mt-2"
+                   style="display:none;"
+                   accept="image/*" />
+            <p class="mt-4">User </p>
+        </div>
+
+        <div class="col-sm-8">
+            <b>Edit Profile</b>
+            <p>Set up your personal information</p>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label>UserName</label>
+                    <input type="text" name="UserName" class="form-control" value="@Model.UserName" />
+                </div>
+                <div class="col-md-6">
+                    <label>Email</label>
+                    <input type="text" name="Email" class="form-control" value="@Model.Email" />
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label>Phone</label>
+                    <input type="text" name="Phone" class="form-control" value="@Model.Phone" />
+                </div>
+                <div class="col-md-6">
+                    <label>Userid</label>
+                    <input type="text" name="UserId" class="form-control" value="@Model.UserId" />
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label>Create Date</label>
+                    <input type="date" name="create_date" class="form-control" value="@(Model.create_date.ToString("yyyy-MM-dd"))" />
+                </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+                <button type="submit" class="btn btn-primary">Update</button>
+            </div>
+
+            @if (TempData["Msg"] != null)
+            {
+                <div class="alert alert-success mt-3">
+                    @TempData["Msg"]
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger mt-3">
+                    @TempData["Error"]
+                </div>
+            }
+
+        </div>
+    </div>
+</form>
+
+
+
+
+

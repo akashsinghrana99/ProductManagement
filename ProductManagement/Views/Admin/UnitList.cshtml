@@ -1,0 +1,303 @@
+﻿@model List<BussinessEntity.ModUnit>
+@{
+    ViewBag.Title = "UnitList";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row mb-6 gy-6">
+            <!-- Basic Layout -->
+            <div class="col-xxl">
+                <div class="card">
+                    <h5 class="card-header">Unit List</h5>
+                    <div class="row">
+                        <div class="col-sm-6 ms-auto">
+                            <input type="search" class="form-control mb-2" id="searchInput" name="searchdata" placeholder="search by UnitName,Unit ,Category, and id" />
+
+                        </div>
+
+                    </div>
+                    <div class="table-responsive text-nowrap">
+                        @if (Model != null && Model.Count > 0)
+                        {
+                            <table class="table" id="tbl_unit">
+                                <thead>
+                                    <tr>
+                                        <th>Sl.No</th>
+                                        <th>UnitName</th>
+                                        <th>Unit</th>
+                                        <th>CategoryName</th>
+                                        <th>Subcategory Name</th>
+                                        <th>Status</th>
+                                        <th>Create Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="table-border-bottom-0">
+                                    @{ int i = 1;}
+
+                                    @foreach (var list in Model)
+                                    {
+
+                                        <tr>
+                                            <td>
+                                                <i class="icon-base bx bxl-angular icon-md text-danger me-4"></i> <span>@(i++)</span>
+                                            </td>
+                                            <td>@list.Unit_Name</td>
+                                            <td>
+                                                @list.Unit
+                                            </td>
+                                            <td>
+                                                @list.categoryname
+                                            </td>
+                                            <td>
+                                                @list.subcategoryname
+                                            </td>
+                                            <td>
+                                                <button type="button"
+                                                        class="btnstatus me-1 @(list.Status==1 ? "badge bg-label-primary" : "badge bg-label-danger")"
+                                                        data-id="@list.Id">
+                                                    @(list.Status==1 ? "Active" : "Inactive")
+                                                </button>
+                                            </td>
+                                            <td>@list.CreateDate</td>
+                                            <td>
+                                                <div class="dropdown">
+                                                    <button type="button" class="icon-base bx bx-trash me-1" onclick="DeleteUnit('@list.Id')">
+                                                        <i class="icon-base bx bx-dots-vertical-rounded"></i>Delete
+                                                    </button>
+                                                    <button type="button" class="icon-base bx bx-edit-alt me-1" onclick="EditUnit('@list.Id','@list.Unit_Name','@list.Unit','@list.catid','@list.subcatid')">
+                                                    </button>
+
+
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="UnitModal" tabindex="-1">
+
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Update Sub Category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="form" enctype="multipart/form-data">
+
+                    <input type="hidden" id="Id" />
+                    <div class="mb-3">
+                        <label class="form-label">Select Category</label>
+                        <select id="CategoryId" name="catid" class="form-control">
+                            <option value="">---- Select Category ----</option>
+                            @foreach (var cat in ViewBag.catlist)
+                            {
+                                <option value="@cat.Id">@cat.CategoryName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Select Sub Category</label>
+                        <select id="SubCategoryId" name="subcatid" class="form-control">
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">UnitName</label>
+                        <input type="text" id="UnitName" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Unit</label>
+                        <input type="text" id="Unit" class="form-control">
+                    </div>
+
+
+                    <button type="button" class="btn btn-primary w-100" id="btnUpdate">
+                        Update
+                    </button>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<script type="text/javascript">
+
+
+            $(document).ready(function () {
+                $('#btnUpdate').on('click', function () {
+                    UpdateUnit();
+                });
+                $('#searchInput').on('keyup', function () {
+                    var value = $(this).val().toLowerCase();
+
+                    $('#tbl_unit tbody tr').each(function () {
+                        $(this).toggle(
+                            $(this).text().toLowerCase().includes(value)
+                        );
+                    });
+                });
+            });
+
+
+
+                $(document).on('click', '.btnstatus', function () {
+                     var id = $(this).data('id');
+
+                      $.ajax({
+                              type: "POST",
+                              url: '@Url.Action("UpdateUnitStatus", "Admin")',
+                              data: { id: id },
+                                     success: function (response) {
+                                        if (response.result === "success") {
+                                           alert('SubCategory status updated successfully');
+                                              location.reload();
+                                         } else {
+                                                    alert('Status update failed');
+                                                  }
+                                    },
+                                        error: function (err) {
+                                           alert('AJAX error');
+                                          console.log(err);
+                                         }
+                      });
+                });
+
+    function EditUnit(id, unitname, unit, catid, subcatid) {
+
+        $("#Id").val(id);
+        $("#UnitName").val(unitname);
+        $("#Unit").val(unit);
+        $("#CategoryId").val(catid);
+
+        loadSubCategory(catid, subcatid); // async load + select
+
+        const modal = bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('UnitModal')
+        );
+        modal.show();
+    }
+
+
+    $('#CategoryId').change(function () {
+        var categoryId = $(this).val();
+        loadSubCategory(categoryId, "");
+    });
+
+    function loadSubCategory(categoryId, selectedSubCatId = null) {
+
+        $('#SubCategoryId').html('<option value="">Loading...</option>');
+
+        if (categoryId) {
+            $.ajax({
+                url: '/Admin/GetSubCategory',
+                type: 'GET',
+                data: { categoryId: categoryId },
+                success: function (data) {
+
+                    var options = '<option value="">---- Select Sub Category ----</option>';
+
+                    $.each(data, function (i, item) {
+                        options += '<option value="' + item.Id + '">' + item.SubCategoryName + '</option>';
+                    });
+
+                    $('#SubCategoryId').html(options);                  
+                    if (selectedSubCatId) {
+                        $('#SubCategoryId').val(selectedSubCatId);
+                    }
+                }
+            });
+        } else {
+            $('#SubCategoryId').html('<option value="">---- Select Sub Category ----</option>');
+        }
+    }
+
+    function UpdateUnit() {
+
+        var obj = {
+            Id: $("#Id").val(),
+            Unit_Name: $("#UnitName").val(),
+            Unit: $("#Unit").val(),
+            catid: $("#CategoryId").val(),        // ✅ FIX
+            subcatid: $("#SubCategoryId").val()   // ✅ FIX
+        };
+
+        $.ajax({
+            type: "POST",
+            url: "/Admin/UpdateUnit",
+            data: JSON.stringify(obj),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+
+            success: function (response) {
+                if (response.result === "success") {
+                    alert("Data Updated Successfully!");
+
+                    const modalEl = document.getElementById('UnitModal');
+                    bootstrap.Modal.getInstance(modalEl).hide();
+
+                    location.reload();
+                } else {
+                    alert("Update failed!");
+                }
+            },
+            error: function (xhr) {
+                console.log(xhr.responseText);
+                alert("Server error");
+            }
+        });
+    }
+
+    
+
+
+    function DeleteUnit(id) {
+      
+        if (confirm('You Want To Delete This Item?')) {
+            
+            $.ajax({
+                type: "post",
+                url: "/Admin/DeleteUnits",
+                data: { id: id },
+                success: function (response) {
+                    if (response.result === "success") {
+                       
+                        alert('Unit Deleted Successfully');
+                        location.reload();
+                    } else {
+                        alert('Unit Delete Failed');
+                    }
+                },
+                error: function () {
+                   
+                    alert('Error while deleting record!');
+                }
+            });
+        }
+    }
+</script>
+
+
+
+

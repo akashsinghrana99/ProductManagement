@@ -1,0 +1,218 @@
+﻿@model BussinessEntity.ModAdmin
+@{
+    ViewBag.Title = "My Profile";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@using (Html.BeginForm("Profile", "Admin", FormMethod.Post))
+{
+    @Html.HiddenFor(m => m.id)
+    <h5 class="mt-5"><b>My Profile</b></h5>
+
+    <div class="row align-items-center mb-4">
+        <div class="col-sm-4 text-center">
+            <img src="~/assets/img/admin_image.png" id="profileImage" class="img-thumbnail rounded-circle mb-0"
+                 style="width:150px;height:150px; cursor:pointer;" />
+            <input type="file"
+                   id="imageUpload"
+                   name="ProfileImage"
+                   class="form-control mt-2"
+                   style="display:none;"
+                   accept="image/*" />
+            <p class="mt-4">Admin </p>
+
+            <!-- Menu Items -->
+            <div class="mt-4  d-flex flex-column align-items-start">
+                <a href="/Admin/Profile" class="menu-item mb-2 text-decoration-none text-dark">
+                    <i class="tf-icons bx bx-user me-2"></i> Edit Profile
+                </a>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#changePasswordModal" class="menu-item mb-2 text-decoration-none text-dark">
+                    <i class="tf-icons bx bx-lock-alt me-2"></i> Change Password
+                </a>
+                <a href="#" class="menu-item mb-2 text-decoration-none text-dark">
+                    <i class="tf-icons bx bx-share-alt me-2"></i> Social Profile
+                </a>
+            </div>
+
+
+        </div>
+
+        <div class="col-sm-8">
+            <b>Edit Profile</b>
+            <p>Set up your personal information</p>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label>Name</label>
+                    @Html.TextBoxFor(m => m.name, new { @class = "form-control" })
+                </div>
+
+                <div class="col-md-6">
+                    <label>Phone</label>
+                    @Html.TextBoxFor(m => m.name, new { @class = "form-control" })
+                </div>
+
+                <div class="col-md-6">
+                    <label>Email</label>
+                    @Html.TextBoxFor(m => m.name, new { @class = "form-control" })
+                </div>
+
+                <div class="col-md-6">
+                    <label>Date of Birth</label>
+                    @Html.TextBoxFor(m => m.dob, "{0:yyyy-MM-dd}",
+                        new { type = "date", @class = "form-control" })
+                </div>
+
+                <div class="col-md-6">
+                    <label>Country</label>
+                    @Html.TextBoxFor(m => m.name, new { @class = "form-control" })
+                </div>
+
+                <div class="col-md-6">
+                    <label>State</label>
+                    @Html.TextBoxFor(m => m.name, new { @class = "form-control" })
+                </div>
+
+                <div class="col-md-6">
+                    <label>City</label>
+                    @Html.TextBoxFor(m => m.name, new { @class = "form-control" })
+                </div>
+
+                <div class="col-md-6">
+                    <label>Address</label>
+                    @Html.TextBoxFor(m => m.name, new { @class = "form-control" })
+                </div>
+
+                <div class="col-md-6">
+                    <label>PinCode</label>
+                    @Html.TextBoxFor(m => m.name, new { @class = "form-control" })
+                </div>
+
+                <div class="col-md-6">
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </div>
+            </div>
+            @if (ViewBag.Msg != null)
+            {
+                <div class="alert alert-success mt-3">
+                    @ViewBag.Msg
+                </div>
+            }
+
+        </div>
+    </div>
+}
+<script>
+    document.getElementById("profileImage").onclick = function () {
+        document.getElementById("imageUpload").click();
+    };
+</script>
+<script>
+    document.getElementById("imageUpload").addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById("profileImage").src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+<div class="tab-pane fade " id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">
+    <!-- Edit Profile -->
+    <div class="edit-profile edit-social">
+        <div class="card">
+            <div class="card-header  px-sm-25 px-3">
+                <div class="edit-profile__title">
+                    <h6>social profiles</h6>
+                    <span class="fs-13 color-light fw-400">
+                        Add elsewhere links to your
+                        profile
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row justify-content-center">
+                    <div class="col-xxl-6">
+                        <div class="edit-profile__body mx-xl-20">
+                            <form>
+                                <div class=" mb-30">
+                                    <label for="socialUrl">facebook</label>
+                                    <div class="input-group flex-nowrap">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text border-facebook bg-facebook text-white wh-44 radius-xs justify-content-center" id="addon-wrapping1">
+                                                <i class="lab la-facebook-f fs-18"></i>
+                                            </span>
+                                        </div>
+                                        <input type="text" class="form-control form-control--social" placeholder="Url" aria-label="Username" aria-describedby="addon-wrapping1" id="socialUrl">
+                                    </div>
+                                </div>
+                                <div class=" mb-30">
+                                    <label for="twitterUrl">twitter</label>
+                                    <div class="input-group flex-nowrap">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text border-twitter bg-twitter text-white wh-44 radius-xs justify-content-center" id="addon-wrapping2">
+                                                <i class="lab la-twitter fs-18"></i>
+                                            </span>
+                                        </div>
+                                        <input type="text" class="form-control form-control--social" placeholder="" aria-label="Username" aria-describedby="addon-wrapping2" id="twitterUrl">
+                                    </div>
+                                </div>
+                                <div class=" mb-30">
+                                    <label for="webUrl">Website</label>
+                                    <div class="input-group flex-nowrap">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text border-ruby  bg-ruby text-white wh-44 radius-xs justify-content-center" id="addon-wrapping3">
+                                                <i class="las la-basketball-ball fs-18"></i>
+                                            </span>
+                                        </div>
+                                        <input type="text" class="form-control form-control--social" placeholder="Url" aria-label="Username" aria-describedby="addon-wrapping3" id="webUrl">
+                                    </div>
+                                </div>
+                                <div class=" mb-30">
+                                    <label for="instagramUrl">instagram</label>
+                                    <div class="input-group flex-nowrap">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text border-instagram  bg-instagram text-white wh-44 radius-xs justify-content-center" id="addon-wrapping4">
+                                                <i class="lab la-instagram fs-18"></i>
+                                            </span>
+                                        </div>
+                                        <input type="text" class="form-control form-control--social" aria-describedby="addon-wrapping4" placeholder="Url" id="instagramUrl">
+                                    </div>
+                                </div>
+                                <div class=" mb-30">
+                                    <label for="githubUrl">github</label>
+                                    <div class="input-group flex-nowrap">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text border-dark  bg-dark  text-white wh-44 radius-xs justify-content-center" id="addon-wrapping5">
+                                                <i class="lab la-github fs-18"></i>
+                                            </span>
+                                        </div>
+                                        <input type="text" class="form-control form-control--social" placeholder="Username" aria-label="Username" aria-describedby="addon-wrapping5" id="githubUrl">
+                                    </div>
+                                </div>
+                                <div class=" mb-0">
+                                    <label for="mediumUrl">medium</label>
+                                    <div class="input-group flex-nowrap">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text border-dark bg-dark text-white wh-44 radius-xs justify-content-center" id="addon-wrapping6">
+                                                <i class="lab la-medium fs-18"></i>
+                                            </span>
+                                        </div>
+                                        <input type="text" class="form-control form-control--social" placeholder="Username" aria-label="medium" aria-describedby="addon-wrapping6" id="mediumUrl">
+                                    </div>
+                                </div>
+                                <div class="button-group d-flex flex-wrap pt-50 mb-15">
+                                    <button type="button" class="btn btn-primary btn-default btn-squared me-15 text-capitalize">
+                                        Update Social Profiles
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

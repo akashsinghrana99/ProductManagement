@@ -1,0 +1,349 @@
+﻿
+@{
+    ViewBag.Title = "DeleveryBoyList";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row mb-6 gy-6">
+            <!-- Basic Layout -->
+            <div class="col-xxl">
+                <div class="card">
+                    <h5 class="card-header">DeleveryBoy List</h5>
+                    <div class="row">
+                        <div class="col-sm-6 ms-auto">
+                            <input type="search" class="form-control mb-2" id="searchInput" name="searchdata" placeholder="search by Name,Email ,Mobile ....." />
+
+                        </div>
+
+                    </div>
+                    <div class="table-responsive text-nowrap">
+                        @if (Model != null && Model.Count > 0)
+                        {
+                            <table class="table" id="tbl_Delivery">
+                                <thead>
+                                    <tr>
+                                        <th>Sl.No</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Mobile</th>
+                                        <th>D/O/B</th>
+                                        <th>Country</th>
+                                        <th>State</th>
+                                        <th>City</th>
+                                        <th>Pin</th>
+                                        <th>Identity_Proof</th>
+                                        <th>Image</th>
+
+                                        <th>Status</th>
+                                        <th>CreatedDate</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="table-border-bottom-0">
+                                    @{ int i = 1;}
+
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td><i class="icon-base bx bxl-angular icon-md text-danger me-4"></i> <span>@item.Id</span></td>
+                                            <td>@item.Name</td>
+                                            <td>@item.email</td>
+                                            <td>@item.mobile_no</td>
+                                            <td>@item.dob</td>
+                                            <td>@item.country</td>
+                                            <td>@item.state</td>
+                                            <td>@item.city</td>
+                                            <td>@item.pin</td>
+                                            <td>
+
+                                                <a href="~/Uploads/@item.identity_proof" target="_blank">
+                                                    <img src="~/Uploads/@Url.Content(item.identity_proof)" alt="Delevery Image" width="50" height="50" class="rounded-circle" />
+                                                </a>
+
+
+                                            </td>
+                                            <td>
+
+                                                <a href="~/Uploads/@item.image" target="_blank">
+                                                    <img src="~/Uploads/@Url.Content(item.image)" alt="Delevery Image" width="50" height="50" class="rounded-circle" />
+                                                </a>
+
+                                            </td>
+
+                                            <td>
+                                                <button type="button" class="btnstatus me-1 @(item.status == 1 ? "badge bg-label-primary" : "badge bg-label-danger")"
+                                                        data-id="@item.Id">
+                                                    @(item.status == 1 ? "Active" : "Inactive")
+
+                                                </button>
+                                            </td>
+
+
+
+
+                                            <td>@item.createdDate</td>
+                                            <td>
+                                                <button type="button" class="icon-base bx bx-trash me-1" onclick="DeleteDeliveryBoy('@item.Id')">
+                                                    <i class="icon-base bx bx-dots-vertical-rounded"></i>Delete
+                                                </button>
+                                                
+                                                <button type="button"
+                                                        class="icon-base bx bx-edit-alt me-1"
+                                                        onclick="EditDeliveryBoy('@item.Id','@item.Name','@item.email','@item.mobile_no','@item.dob','@item.country','@item.state','@item.city','@item.pin','@item.address','@item.identity_proof','@item.image')">
+                                                </button>
+
+                                            </td>
+                                        </tr>
+
+                                    }
+
+
+                                </tbody>
+                            </table>
+
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="DeliveryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Update Delevery Boy</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="form" enctype="multipart/form-data">
+
+                    <input type="hidden" id="Id" />
+
+                    
+
+                    <div class="mb-3">
+                        <label>Name</label>
+                        <input type="text" class="form-control" id="name" name="Name" placeholder="Enter The Name" />
+
+                    </div>
+                    <div class="mb-3">
+                        <label>Mobile No</label>
+                        <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Enter The Mobile No" />
+                    </div>
+                    <div class="mb-3">
+                        <label>  Email</label>
+                        <input type="text" class="form-control" id="email" name="email" placeholder="Enter The Email" />
+                    </div>
+                    <div class="mb-3">
+                        <label>Date Of Birth</label>
+
+                        <input type="date" class="form-control" id="dob" name="dob" placeholder="Enter The Date Of Birth" />
+
+                    </div>
+                    <div class="mb-3">
+                        <label>Country</label>
+
+                        <input type="text" class="form-control" id="country" name="country" placeholder="Enter The Country" />
+                    </div>
+                    <div class="mb-3">
+                        <label>State</label>
+
+                        <input type="text" class="form-control" id="state" name="state" placeholder="Enter The State" />
+                    </div>
+                    <div class="mb-3">
+                        <label>City</label>
+                        <input type="text" class="form-control" id="city" name="city" placeholder="Enter City" />
+                    </div>
+                    <div class="mb-3">
+                        <label>Address</label>
+                        <input type="text" class="form-control" id="address" name="address" placeholder="Enter Address" />
+                    </div>
+                    <div class="mb-3">
+                        <label>Pin Code</label>
+                        <input type="text" class="form-control" id="pin" name="pin" placeholder="Enter Pin Code" />
+                    </div>
+                   
+
+                    <div class="mb-3">
+                        
+                        <label class="col-sm-6 col-form-label" for="basic-default-company"> Upload Identity Proof</label>
+                        <input type="file" class="form-control" id="identity_proof" name="IdentityFile" />
+                        
+                        <img id="previewImg" class="rounded mt-2" width="60" style="display:none;">
+                    </div>
+                    <div class="mb-3">
+
+                        <label class="col-sm-6 col-form-label" for="basic-default-company"> Upload User Image</label>
+                        <input type="file" class="form-control" id="image" name="ImageFile" />
+                        <img id="UserImg" class="rounded mt-2" width="60" style="display:none;">
+                    </div>
+
+                    <button type="button" class="btn btn-primary w-100" id="btnUpdate">
+                        Update
+                    </button>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#btnUpdate').on('click', function () {
+            UpdateDeliveryBoy();
+        });
+        $('#searchInput').on('keyup', function () {
+            var value = $(this).val().toLowerCase();
+
+            $('#tbl_Delivery tbody tr').each(function () {
+                $(this).toggle(
+                    $(this).text().toLowerCase().includes(value)
+                );
+            });
+        });
+    });
+
+    $(document).on('click', '.btnstatus', function () {
+        var id = $(this).data('id');
+        console.log("Clicked ID:", id);
+
+
+    $.ajax({
+        type: "POST",
+        url: '@Url.Action("UpdateDeliveryBoystatus", "Admin")',
+        data: { id: id },
+        success: function (response) {
+            if (response.result === "success") {
+                alert('Delivery Boy status updated successfully');
+                location.reload();
+            } else {
+                alert('Status update failed');
+            }
+        },
+        error: function (err) {
+            alert('AJAX error');
+            console.log(err);
+        }
+    });
+        });
+
+    function DeleteDeliveryBoy(id) {
+        if (confirm('You Want To Delete This Item?')) {
+            $.ajax({
+                type: "post",
+                url: "/Admin/DeleverBoyDlt",
+                data: { id: id },
+                success: function (response) {
+                    if (response.result === "success") {
+                        
+                        alert('Delevery Boy Deleted Successfully');
+                        location.reload();
+                    } else {
+                        alert('Delevery Boy Delete Failed');
+                    }
+                },
+                error: function () {
+                   
+                    alert('Error while deleting record!');
+                }
+            });
+        }
+
+    }
+
+    function EditDeliveryBoy(id, name, email, mobile_no, dob, country, state, city, pin, address, identity_proof, image) {
+        $('#Id').val(id);
+        $('#name').val(name);
+        $('#mobile_no').val(mobile_no);
+        $('#email').val(email);
+        if (dob) {
+            var dateObj = new Date(dob);
+            var yyyy = dateObj.getFullYear();
+            var mm = (dateObj.getMonth() + 1).toString().padStart(2, '0'); // Months are 0-based
+            var dd = dateObj.getDate().toString().padStart(2, '0');
+            $('#dob').val(`${yyyy}-${mm}-${dd}`);
+        } else {
+            $('#dob').val('');
+        }
+        $('#country').val(country);
+        $('#state').val(state);
+        $('#city').val(city);
+        $('#address').val(address);
+        $('#pin').val(pin);
+
+        if (identity_proof) {
+            $("#previewImg").attr("src", "/Uploads/" + identity_proof).show();
+        } else {
+            $("#previewImg").hide();
+        }
+
+        if (image) {
+            $("#UserImg").attr("src", "/Uploads/" + image).show();
+        } else {
+            $("#UserImg").hide();
+        }
+
+
+        var modal = new bootstrap.Modal(document.getElementById('DeliveryModal'));
+        modal.show();
+    }
+
+    function UpdateDeliveryBoy() {
+        var formData = new FormData();
+
+        formData.append('Id', $('#Id').val());
+        formData.append('Name', $('#name').val());
+        formData.append('mobile_no', $('#mobile_no').val());
+        formData.append('email', $('#email').val());
+        formData.append('dob', $('#dob').val());
+        formData.append('country', $('#country').val());
+        formData.append('state', $('#state').val());
+        formData.append('city', $('#city').val());
+        formData.append('address', $('#address').val());
+        formData.append('pin', $('#pin').val());
+
+        var identity = $('#identity_proof')[0].files[0];
+        if (identity) {
+            formData.append('IdentityFile', identity);
+        }
+
+        var imageFile = $('#image')[0].files[0];
+        if (imageFile) {
+            formData.append('ImageFile', imageFile); // Corrected key
+        }
+
+        $.ajax({
+            url: '/Admin/UpdateDeliveryBoy',
+            type: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function (res) {
+                if (res.result === "success") {
+                    alert("Delivery Boy Updated Successfully");
+                    location.reload();
+                } else {
+                    alert("Update Failed");
+                }
+            },
+            error: function () {
+                alert("Error while updating record!");
+            }
+        });
+    }
+
+</script>
+
+

@@ -1,0 +1,120 @@
+﻿
+@{
+    ViewBag.Title = "AddDelieveryBoy";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row mb-2">
+
+            <div class="col-12 mx-auto">
+                <h4><b>Add DelieveryBoy</b></h4>
+                <div class="card">
+
+                    <div class="card-header">
+                        <h6><b>Add DelieveryBoy</b> </h6>
+                    </div>
+                    <div class="card-body">
+                        <form id="form" method="post" enctype="multipart/form-data">
+                            <input type="hidden" id="Id" name="Id" />
+                            <div class="row mb-3">
+                                <div class="col-sm-6 mb-2">
+                                    <label>Name</label>
+
+                                    <input type="text" class="form-control" id="name" name="Name" placeholder="Enter The Name" />
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <label>Mobile No</label>
+                                    <input type="text" class="form-control" id="mobile_no" name="mobile_no" placeholder="Enter The Mobile No" />
+
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <label>  Email</label>
+                                    <input type="text" class="form-control" id="email" name="email" placeholder="Enter The Email" />
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <label>Date Of Birth</label>
+
+                                    <input type="date" class="form-control" id="dob" name="dob" placeholder="Enter The Date Of Birth" />
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <label>Country</label>
+
+                                    <input type="text" class="form-control" id="country" name="country" placeholder="Enter The Country" />
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <label>State</label>
+
+                                    <input type="text" class="form-control" id="state" name="state" placeholder="Enter The State" />
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <label>City</label>
+                                    <input type="text" class="form-control" id="city" name="city" placeholder="Enter City" />
+                                </div>
+
+                                <div class="col-sm-6 mb-2">
+                                    <label>Address</label>
+                                    <input type="text" class="form-control" id="address" name="address" placeholder="Enter Address" />
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <label>Pin Code</label>
+                                    <input type="text" class="form-control" id="pin" name="pin" placeholder="Enter Pin Code" />
+                                </div>
+
+
+                                <div class="col-sm-6 mb-2">
+                                    <label class="col-sm-6 col-form-label" for="basic-default-company"> Upload Identity Proof</label>
+                                    <input type="file" class="form-control" id="identity_proof" name="IdentityFile" />
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <label class="col-sm-6 col-form-label" for="basic-default-company"> Upload User Image</label>
+                                    <input type="file" class="form-control" id="image" name="ImageFile" />
+                                </div>
+
+
+                            </div>
+                            <div class="col-sm-6 mb-2">
+                                <button type="submit" class="btn btn-primary">Submit</button>
+                                <span style="color:green">@ViewBag.Mess</span>
+                                <span style="color:red">@ViewBag.Error</span>
+                            </div>
+
+                        </form>
+                    </div>
+
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<!-- / Content -->
+<!-- Footer -->
+<footer class="content-footer footer bg-footer-theme">
+    <div class="container-xxl">
+        <div class="footer-container d-flex align-items-center justify-content-between py-4 flex-md-row flex-column">
+            <div class="mb-2 mb-md-0">
+                ©
+                <script>document.write(new Date().getFullYear());</script>
+                , made with ❤️ by
+                <a href="#" class="footer-link">Akash</a>
+            </div>
+
+        </div>
+    </div>
+</footer>
+<!-- / Footer -->
+
+<div class="content-backdrop fade"></div>
+
+
+
+
+
+
